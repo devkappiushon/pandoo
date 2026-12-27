@@ -376,7 +376,9 @@ void validateReleaseNotes(
 /// Each locale folder must contain non-empty name, subtitle, description,
 /// keywords, support URL and privacy URL files, plus release notes unless
 /// [requireReleaseNotes] is false because they will be generated. Store copy
-/// must fit App Store limits, keep the brand name and avoid em dashes.
+/// must fit App Store limits, keep the brand name at the start (a localized
+/// name may add a descriptor such as "Pandoo: liste e attività") and avoid em
+/// dashes.
 void validateIosMetadata(Directory root, {bool requireReleaseNotes = true}) {
   final fields = <({String name, int? maxLength, bool? brand})>[
     (name: 'name.txt', maxLength: 30, brand: true),
@@ -395,9 +397,9 @@ void validateIosMetadata(Directory root, {bool requireReleaseNotes = true}) {
         '${root.path}/$locale/${field.name}',
         maxLength: field.maxLength,
       );
-      if (field.brand == true && text != storeBrand) {
+      if (field.brand == true && !_startsWithBrand(text)) {
         throw FormatException(
-          'App Store name must be "$storeBrand": '
+          'App Store name must start with "$storeBrand": '
           '${root.path}/$locale/${field.name}.',
         );
       }
@@ -437,6 +439,14 @@ void validateAndroidMetadata(Directory root) {
       }
     }
   }
+}
+
+/// Whether [text] leads with [storeBrand] as a whole word, so a localized
+/// App Store name may keep the brand and add a descriptor after a separator.
+bool _startsWithBrand(String text) {
+  if (!text.startsWith(storeBrand)) return false;
+  final rest = text.substring(storeBrand.length);
+  return rest.isEmpty || !RegExp('[A-Za-z0-9]').hasMatch(rest[0]);
 }
 
 String _validateMetadataFile(String path, {required int? maxLength}) {

@@ -280,11 +280,23 @@ void main() {
       File('${root.path}/en-AU/name.txt').writeAsStringSync('Todo');
       expect(() => validateIosMetadata(root), throwsFormatException);
 
+      File('${root.path}/en-AU/name.txt').writeAsStringSync('PandooExtra');
+      expect(() => validateIosMetadata(root), throwsFormatException);
+
       File('${root.path}/en-AU/name.txt').writeAsStringSync('Pandoo');
       File(
         '${root.path}/en-AU/description.txt',
       ).writeAsStringSync('Local-first \u2014 private.');
       expect(() => validateIosMetadata(root), throwsFormatException);
+    });
+
+    test('accepts an iOS name that leads with the brand and a descriptor', () {
+      writeIosLocale('it');
+      final root = Directory('${temp.path}/ios');
+      File(
+        '${root.path}/it/name.txt',
+      ).writeAsStringSync('Pandoo: liste e attività');
+      expect(() => validateIosMetadata(root), returnsNormally);
     });
 
     void writePlayLocale(String locale) {
