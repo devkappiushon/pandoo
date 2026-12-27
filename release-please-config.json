@@ -3,7 +3,6 @@
   "release-type": "dart",
   "include-v-in-tag": true,
   "include-component-in-tag": false,
-  "release-as": "3.0.0",
   "skip-changelog": true,
   "draft": true,
   "force-tag-creation": true,
